@@ -26,15 +26,18 @@ def new_client(client, server):
     room_counter += 1
 
 def client_left(client, server):
+    # Add this check to ignore Render's health check pings
+    if client is None:
+        return
+
     print(f"Client({client['id']}) disconnected.")
-    for room_id, clients in list(rooms.items()): # Use list() to avoid runtime dictionary sizing errors
+    for room_id, clients in list(rooms.items()):
         if client in clients:
             clients.remove(client)
             server.send_message_to_all(f"User {client['id']} left Room {room_id}")
-            if not clients:
+            if not clients:  # Remove empty rooms
                 del rooms[room_id]
             break
-
 def message_received(client, server, message):
     try:
         if not message.strip():
